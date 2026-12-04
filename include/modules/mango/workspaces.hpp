@@ -26,6 +26,7 @@ class Workspaces : public AModule, public EventHandler {
   Gtk::Button& addButton(uint64_t idx);
   void updateButtonState(Gtk::Button& button, const Json::Value& tag, const Json::Value& monitor);
   std::string getIcon(const std::string& value, const Json::Value& tag);
+  std::string getLabel(const std::string& value, const Json::Value& tag);
   bool handleButtonClick(GdkEventButton* event, uint64_t idx, bool isOverview);
 
   const Bar& bar_;

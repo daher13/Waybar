@@ -211,7 +211,8 @@ void Workspaces::updateButtonState(Gtk::Button& button, const Json::Value& tag,
   std::string name = std::to_string(idx);
   if (config_["format"].isString()) {
     name = fmt::format(fmt::runtime(config_["format"].asString()),
-                       fmt::arg("icon", getIcon(name, tag)), fmt::arg("value", name),
+                       fmt::arg("icon", getIcon(name, tag)),
+                       fmt::arg("label", getLabel(name, tag)), fmt::arg("value", name),
                        fmt::arg("name", name), fmt::arg("index", idx),
                        fmt::arg("output", monitor["name"].asString()));
   }
@@ -247,6 +248,20 @@ std::string Workspaces::getIcon(const std::string& value, const Json::Value& tag
   std::string idx = std::to_string(tag["index"].asUInt());
   if (icons[idx]) return icons[idx].asString();
   if (icons["default"]) return icons["default"].asString();
+  return value;
+}
+
+std::string Workspaces::getLabel(const std::string& value, const Json::Value& tag) {
+  const auto& labels = config_["format-labels"];
+  if (!labels) return value;
+
+  if (tag["is_urgent"].asBool() && labels["urgent"]) return labels["urgent"].asString();
+  if (tag["is_active"].asBool() && labels["active"]) return labels["active"].asString();
+  if (tag["client_count"].asInt() == 0 && labels["empty"]) return labels["empty"].asString();
+
+  std::string idx = std::to_string(tag["index"].asUInt());
+  if (labels[idx]) return labels[idx].asString();
+  if (labels["default"]) return labels["default"].asString();
   return value;
 }
 
